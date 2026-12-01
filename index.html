@@ -31,14 +31,14 @@
   :root:not([data-theme="light"]){
     color-scheme:dark;
     --lagoon:#4fc3b8; --sunset:#ff8a5c; --paddy:#9cc95f; --ink:#e6f0ee; --muted:#9db3af;
-    --bg:#0f1c1b; --card:#162826; --line:#24403c; --sea:#0c2a33; --land:#1d2b26; --landline:#35514a;
+    --bg:#0f1c1b; --card:#162826; --line:#24403c; --sea:#06161b; --land:#2a3d36; --landline:#4a6a60;
     --road:#6a8279; --roadline:#3f5750; --chip:#1f3532; --shadow:0 10px 30px rgba(0,0,0,.45);
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --lagoon:#4fc3b8; --sunset:#ff8a5c; --paddy:#9cc95f; --ink:#e6f0ee; --muted:#9db3af;
-  --bg:#0f1c1b; --card:#162826; --line:#24403c; --sea:#0c2a33; --land:#1d2b26; --landline:#35514a;
+  --bg:#0f1c1b; --card:#162826; --line:#24403c; --sea:#06161b; --land:#2a3d36; --landline:#4a6a60;
   --road:#6a8279; --roadline:#3f5750; --chip:#1f3532; --shadow:0 10px 30px rgba(0,0,0,.45);
 }
 html,body{height:100%}
@@ -143,23 +143,56 @@ button{cursor:pointer}
 @media (max-width:820px){
   .app{grid-template-columns:1fr;grid-template-rows:1fr}
   #map{grid-row:1;grid-column:1}
-  .panel{grid-row:1;grid-column:1;position:absolute;z-index:5;left:0;right:0;bottom:0;height:46%;border-right:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:var(--shadow);transition:height .25s ease}
-  .panel.big{height:86%}
+  .panel{grid-row:1;grid-column:1;position:absolute;z-index:5;left:0;right:0;bottom:0;height:50%;border-right:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:var(--shadow);transition:height .28s cubic-bezier(.2,.8,.2,1)}
+  .panel.peek{height:calc(132px + env(safe-area-inset-bottom,0px))}
+  .panel.half{height:50%}
+  .panel.full{height:calc(100% - 56px)}
   .panel.hide{display:none}
-  .head{padding-top:6px;gap:10px;padding-right:max(16px,env(safe-area-inset-right,0px))}
-  .list{padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-  .grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 0;border:0;padding:0}
+  .panel.dragging{transition:none}
+  .panel.peek .list,.panel.peek .chips,.panel.peek .tabs,.panel.peek .origin{visibility:hidden}
+  .head{padding-top:0;gap:10px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .list{padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .grab{display:flex;justify-content:center;align-items:center;width:100%;height:26px;border:0;padding:0;background:transparent;touch-action:none;flex:none}
+  .grab::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--muted);opacity:.45}
+  .brand{touch-action:none}
   .brand h1{font-size:22px}
-  .sheet{top:auto;bottom:0;left:0;right:0;width:auto;max-height:72%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .search input,.origin select,.measure select{font-size:16px}
+  .chip{padding:9px 13px;font-size:13.5px}
+  .tabs button{padding:10px 7px}
+  .item{padding:10px;min-height:84px}
+  .sheet{top:auto;bottom:0;left:0;right:0;width:auto;max-height:78%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .sheet .grab{position:absolute;top:0;left:0;right:0;z-index:2}
+  .sheet .grab::before{background:#fff;opacity:.85}
+  .hero{aspect-ratio:16/9}
   .hero img{border-radius:20px 20px 0 0}
+  .close{width:40px;height:40px;top:12px;right:12px}
+  .btn{min-height:48px;font-size:15px;flex:1 1 100%}
+  .body h2{font-size:23px}
+  .legend{display:none}
+  .leaflet-top{top:env(safe-area-inset-top,0px)}
+  .leaflet-right{right:env(safe-area-inset-right,0px)}
+  .leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;font-size:20px!important}
+  .leaflet-control-attribution{font-size:9px}
+}
+/* telefono in orizzontale: lista a sinistra stretta, scheda a destra */
+@media (max-height:520px) and (min-width:560px){
+  .app{grid-template-columns:min(330px,42vw) 1fr}
+  .panel,.panel.half,.panel.full,.panel.peek{position:relative;height:100%;border-radius:0;box-shadow:none;border-top:0;border-right:1px solid var(--line);grid-row:auto;grid-column:auto;display:flex}
+  .panel .grab,.sheet .grab{display:none}
+  .head{padding-top:10px;gap:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:12px}
+  .brand h1{font-size:20px}
+  #map{grid-row:auto;grid-column:auto}
+  .sheet{top:8px;bottom:8px;left:auto;right:max(8px,env(safe-area-inset-right,0px));width:min(360px,52vw);max-height:none;border-radius:16px}
+  .hero img{border-radius:16px 16px 0 0}
   .legend{display:none}
 }
 @media (min-width:821px){.grab{display:none}}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
 <div class="app">
-  <aside class="panel" id="panel">
+  <aside class="panel half" id="panel">
     <button class="grab" id="grab" aria-label="Ingrandisci o riduci la lista"></button>
     <div class="head">
       <div class="brand"><h1>Bali <span>di Danilo</span></h1><small id="total"></small></div>
@@ -245,7 +278,8 @@ function eventToday(p){if(p.id==="mexicola")return baliDay===3; if(p.id==="damar
 
 /* ---------- mappa ---------- */
 const map=L.map("map",{zoomControl:false,minZoom:8,maxZoom:17,zoomSnap:.5,attributionControl:true}).setView([-8.45,115.18],10);
-const MOB=innerWidth<=820;
+const isMob=()=>matchMedia('(max-width:820px)').matches&&!matchMedia('(max-height:520px) and (min-width:560px)').matches;
+const MOB=isMob();
 L.control.zoom({position:MOB?"topright":"bottomright"}).addTo(map);
 map.attributionControl.setPrefix(false).addAttribution('Confini © geoBoundaries (CC BY) · Strade © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Foto Wikimedia Commons');
 map.setMaxBounds([[-10.4,113.4],[-6.9,116.8]]);
@@ -287,6 +321,8 @@ const pinLayer=L.layerGroup().addTo(map);
 let originMarker=L.marker([origin.lat,origin.lng],{interactive:false,icon:L.divIcon({className:"",html:'<div class="origin-pin"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
 let lineLayer=L.layerGroup().addTo(map);
 
+let pState="half",lastPanel="half";
+function setPanel(st){const p=$("#panel");p.style.height="";p.classList.remove("peek","half","full","hide","dragging");p.classList.add(st);if(st!=="hide")pState=st;setTimeout(()=>map.invalidateSize(),300)}
 /* ---------- lista ---------- */
 function visible(){
   const q=query.trim().toLowerCase();
@@ -337,7 +373,7 @@ function select(id,fly=true){
   lineLayer.clearLayers();activeDay=null;
   L.polyline([[origin.lat,origin.lng],[p.lat,p.lng]],{color:css("--lagoon"),weight:3,dashArray:"6 7",opacity:.9}).addTo(lineLayer);
   const s=$("#sheet");
-  s.innerHTML=`<div class="hero"><img src="${img(p)}" alt="Foto: ${p.name}" onerror="this.src='${fallback}'">
+  s.innerHTML=`<button class="grab" id="sgrab" aria-label="Trascina giù per chiudere"></button><div class="hero"><img src="${img(p)}" alt="Foto: ${p.name}" onerror="this.src='${fallback}'">
       ${cr?`<div class="credit">Foto indicativa: <a href="${cr.page}" target="_blank" rel="noopener">${(cr.artist||"Wikimedia Commons").replace(/</g,"")}</a> · ${cr.license}</div>`:""}
       <button class="close" id="close" aria-label="Chiudi">✕</button></div>
     <div class="body">
@@ -353,7 +389,9 @@ function select(id,fly=true){
         <select id="to"><option value="">Scegli un posto…</option>${PLACES.filter(x=>x.id!==id).map(x=>({x,d:km(p,x)})).sort((a,b)=>a.d-b.d).map(({x,d})=>`<option value="${x.id}">${x.name} · ${fmtK(d)}</option>`).join("")}</select>
         <div id="toRes" class="note">Ordinati dal più vicino. Prezzi e orari indicativi: verifica prima di andare.</div></div>
     </div>`;
-  s.hidden=false;s.scrollTop=0;
+  s.hidden=false;s.scrollTop=0;s.style.transform="";
+  dragger($("#sgrab"),(dy,v,moved)=>{s.style.transition="transform .2s";if(!moved||dy>90||v>.5){closeSheet()}s.style.transform="";setTimeout(()=>s.style.transition="",220)},
+    dy=>{if(dy!=="start"&&dy>0){s.style.transition="none";s.style.transform=`translateY(${dy}px)`}});
   $("#close").onclick=closeSheet;
   $("#to").onchange=e=>{const q=byId[e.target.value];if(!q)return;const dd=km(p,q);
     lineLayer.clearLayers();L.polyline([[p.lat,p.lng],[q.lat,q.lng]],{color:css("--sunset"),weight:4,dashArray:"8 8"}).addTo(lineLayer);
@@ -361,11 +399,11 @@ function select(id,fly=true){
     map.flyToBounds(L.latLngBounds([[p.lat,p.lng],[q.lat,q.lng]]),{padding:[80,80],maxZoom:14,duration:.7});
     $("#toRes").innerHTML=`<b>${p.name} → ${q.name}</b>: ${fmtK(dd)} in linea d'aria, circa ${fmtK(road(dd))} di strada, ~${fmtT(mins(dd))}. <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(p.q)}&destination=${encodeURIComponent(q.q)}&travelmode=driving" target="_blank" rel="noopener">Percorso su Google Maps</a>`;};
   if(fly){const z=Math.max(map.getZoom(),13),sz=map.getSize(),pt=map.project([p.lat,p.lng],z);
-    const c=MOB?pt.add([0,sz.y*.36]):pt.add([sz.x*.22,0]);map.flyTo(map.unproject(c,z),z,{duration:.7})}
-  if(MOB)$("#panel").className="panel hide";
+    const c=isMob()?pt.add([0,sz.y*.36]):pt.add([sz.x*.22,0]);map.flyTo(map.unproject(c,z),z,{duration:.7})}
+  if(isMob()){if(!$("#panel").classList.contains("hide"))lastPanel=pState;setPanel("hide")}
   renderList();
 }
-function closeSheet(){$("#sheet").hidden=true;selected=null;lineLayer.clearLayers();Object.values(markers).forEach(m=>m.getElement()?.firstChild?.classList.remove("on"));if(innerWidth<=820)$("#panel").className="panel";renderList()}
+function closeSheet(){$("#sheet").hidden=true;selected=null;lineLayer.clearLayers();Object.values(markers).forEach(m=>m.getElement()?.firstChild?.classList.remove("on"));if(isMob())setPanel(lastPanel||"half");renderList()}
 
 /* ---------- eventi ---------- */
 $("#origin").innerHTML=ORIGINS.map(o=>`<option value="${o.id}"${o.id===origin.id?" selected":""}>${o.name}</option>`).join("");
@@ -377,7 +415,23 @@ $("#q").oninput=e=>{query=e.target.value;renderList()};
 $("#list").onclick=e=>{const it=e.target.closest(".item");if(it)return select(it.dataset.id);const d=e.target.closest(".day");if(d)showDay(d.dataset.day)};
 function setTab(t){tab=t;$("#tab-posti").setAttribute("aria-selected",t==="posti");$("#tab-giornate").setAttribute("aria-selected",t==="giornate");lineLayer.clearLayers();activeDay=null;$("#sheet").hidden=true;selected=null;renderChips();renderList()}
 $("#tab-posti").onclick=()=>setTab("posti");$("#tab-giornate").onclick=()=>setTab("giornate");
-$("#grab").onclick=()=>{const p=$("#panel");p.className=p.classList.contains("big")?"panel":"panel big"};
+/* pannello trascinabile (telefono): basso, metà, pieno */
+function snapH(s){const H=$("#map").offsetHeight;return s==="peek"?132:s==="full"?H-56:H*.5}
+function dragger(handle,onEnd,onMove){let y0=null,h0=0,t0=0,moved=false;
+  handle.addEventListener("pointerdown",e=>{if(!isMob()||e.target.closest("input,select,a,.close"))return;y0=e.clientY;t0=Date.now();moved=false;onMove("start");handle.setPointerCapture(e.pointerId)});
+  handle.addEventListener("pointermove",e=>{if(y0===null)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved)onMove(dy)});
+  const end=e=>{if(y0===null)return;const dy=e.clientY-y0,v=dy/Math.max(1,Date.now()-t0);y0=null;onEnd(dy,v,moved)};
+  handle.addEventListener("pointerup",end);handle.addEventListener("pointercancel",end);}
+const order=["peek","half","full"];
+[$("#grab"),$(".brand")].forEach(h=>dragger(h,(dy,v,moved)=>{const p=$("#panel");p.classList.remove("dragging");
+    if(!moved){setPanel(pState==="full"?"half":"full");return}
+    const cur=p.offsetHeight,H=$("#map").offsetHeight;let best;
+    if(Math.abs(v)>.5){const i=order.indexOf(pState);best=order[Math.max(0,Math.min(2,i+(dy<0?1:-1)))]}
+    else best=order.reduce((a,b)=>Math.abs(snapH(b)-cur)<Math.abs(snapH(a)-cur)?b:a);
+    setPanel(best)},
+  dy=>{const p=$("#panel");if(dy==="start"){p.dataset.h0=p.offsetHeight;return}p.classList.add("dragging");
+    p.style.height=Math.max(110,Math.min($("#map").offsetHeight-40,+p.dataset.h0-dy))+"px"}));
+$("#q").addEventListener("focus",()=>{if(isMob())setPanel("full")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
 $("#total").textContent=`${PLACES.length} posti · ${new Set(PLACES.map(p=>p.zone.split(" · ")[0])).size} zone`;
 renderChips();renderList();labelVis();
